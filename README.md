@@ -38,9 +38,10 @@ What `screen/install.sh` and a few manual steps changed outside this repository:
   - `auto_reload_detect = 0`: on runout the printer pauses instead of calling `AUTO_RELOAD_FILAMENT`, a Box macro that is not defined without the Box config.
 - `config/gcode_macro.cfg`: `LOAD_FILAMENT` and `UNLOAD_FILAMENT` macros. They call the stock `M604` (load) and `M603` (cut, then purge what is left in the nozzle; pull the spool back afterwards), without the Box or filament-sensor checks of the touchscreen. Fluidd shows them as buttons on the Macros card.
   - `TEMP` (default `250`, same as stock) must be within the extruder's `min_extrude_temp` and `max_temp`.
-  - `LOAD_FILAMENT TYPE=…` (`PLA`, `PETG`, `ABS`, `ASA` or `TPU`) also sets the external spool's filament once the load is done (`filament_slot16`). This stops QIDI Studio's "Not all filaments used in slicing are mapped to the printer" error.
+  - `LOAD_FILAMENT TYPE=…` (`PLA`, `PETG`, `ABS`, `ASA`, `TPU` or `POLYFLEX95`) also sets the external spool's filament once the load is done (`filament_slot16`). This stops QIDI Studio's "Not all filaments used in slicing are mapped to the printer" error.
     - QIDI Studio only maps a slicer filament to a spool with the same type and the same nozzle temperature range.
     - Each type therefore sets a filament whose range in the printer's `filament-0.4.json` equals QIDI Studio's Generic profile (QIDI ASA for ASA): PLA Basic, PETG Tough, ABS Rapido, ASA and TPU 95A-HF.
+    - The **PolyFlex** button uses `POLYFLEX95` (225 °C). It registers Polymaker PolyFlex TPU95 True White, ID `P70106`, range 220–235 °C. **TPU** keeps the original generic mapping (230 °C, 200–250 °C). See [installation and recovery](docs/polyflex.md).
     - PC and PVA are left out: the printer has no entry for them and would report PLA.
     - Without `TEMP`, the type picks its own load temperature. Without `TYPE`, the spool's filament stays as it was.
   - Both refuse to run while printing. Pause the print first.

@@ -46,6 +46,7 @@ class Canvas:
         self.screen = None
         self.page = None
         self.pressed = None          # hit id drawn pressed
+        self.buttons = {}
         self.toggles = {}            # toggle id -> on
         self.texts = {}              # text id -> (value, colour)
         self.bars = {}               # bar id -> (fraction, colour)
@@ -68,6 +69,7 @@ class Canvas:
         self.objects = {}
         self.screen = self.layout[name]
         self.pressed = None
+        self.buttons = {}
         self.toggles = {}
         self.texts = {}
         self.bars = {}
@@ -183,6 +185,8 @@ class Canvas:
                     self._cut(s.toggles[toggle_id].rect, s.on)
         if self.pressed is not None and s.pressed is not None:
             self._cut(s.hit(self.pressed).rect, s.pressed)
+        for hit_id in self.buttons:
+            self._draw_button(hit_id)
         for rect, color in self.fills:
             self.fill(rect, color)
         for text_id, (value, color) in self.texts.items():
@@ -193,6 +197,22 @@ class Canvas:
             self._draw_dot(s.dots[dot_id], color)
 
     # Touch feedback ---------------------------------------------------------
+
+    def button(self, hit_id, label, detail, selected):
+        self.buttons[hit_id] = (label, detail, selected)
+        self._draw_button(hit_id)
+
+    def _draw_button(self, hit_id):
+        from .text import ACC, BG, SUB, TEXT, c565
+        label, detail, selected = self.buttons[hit_id]
+        x, y, w, h = self.screen.hit(hit_id).rect
+        active = selected or self.pressed == hit_id
+        bg = ACC if active else c565("192331")
+        self.fill((x, y, w, h), BG)
+        for offset, value, color in ((6, label, TEXT), (36, detail, SUB)):
+            self.send('xstr %d,%d,%d,30,0,%d,%d,1,1,1,"%s"'
+                      % (x + 2, y + offset, w - 4, BG if active else color,
+                         bg, tjc.quote(value)))
 
     def press(self, hit_id):
         if self.screen.pressed is None:
@@ -226,6 +246,10 @@ class Canvas:
 
     def _restore(self, rect):
         """Cut a region from its current picture, then draw what is in it."""
+        for key in self.buttons:
+            if self.screen.hit(key).rect == rect:
+                self._draw_button(key)
+                return
         self._cut(rect, self.picture_at(rect))
         s = self.screen
         for text_id, (value, color) in self.texts.items():

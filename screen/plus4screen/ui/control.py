@@ -15,10 +15,15 @@ JOG_FEED = {"X": 6000, "Y": 6000, "Z": 600}
 EXTRUDE_MM = 10
 EXTRUDE_FEED = 300
 MIN_EXTRUDE_TEMP = 170
-MATERIALS = {"mat_pla": 220, "mat_petg": 250, "mat_abs": 260, "mat_pa": 300}
+MATERIALS = {"mat_pla": 220, "mat_petg": 250, "mat_abs": 260, "mat_pa": 300,
+             "mat_tpu": 230, "mat_polyflex": 225}
+MATERIAL_LABELS = {"mat_pla": "PLA", "mat_petg": "PETG", "mat_abs": "ABS / ASA",
+                   "mat_pa": "PA / PC", "mat_tpu": "TPU", "mat_polyflex": "PolyFlex",
+                   "mat_custom": "Custom"}
 # Filament type a load sets on the spool, so QIDI Studio can map the slicer's
 # filament to it. The printer's filament list has no plain PA type.
-MATERIAL_TYPES = {"mat_pla": "PLA", "mat_petg": "PETG", "mat_abs": "ABS"}
+MATERIAL_TYPES = {"mat_pla": "PLA", "mat_petg": "PETG", "mat_abs": "ABS",
+                  "mat_tpu": "TPU", "mat_polyflex": "POLYFLEX95"}
 FAN_NAMES = ("cooling_fan", "auxiliary_cooling_fan", "chamber_circulation_fan")
 FAN_STEP = 10
 PRESETS = {"pre_pla": (220, 60), "pre_petg": (250, 70),
@@ -113,9 +118,11 @@ class Filament(Screen):
         return MATERIALS.get(self.material, self.custom)
 
     def enter(self, **options):
-        for hit in list(MATERIALS) + ["mat_custom"]:
-            self.canvas.toggle(hit, hit == self.material)
-        self.text("custom", "%d°" % self.custom)
+        for hit, label in MATERIAL_LABELS.items():
+            detail = "%d°" % MATERIALS.get(hit, self.custom)
+            if hit == "mat_polyflex":
+                detail = "TPU95 " + detail
+            self.canvas.button(hit, label, detail, hit == self.material)
 
     def follow(self, old, new):
         job = self.job
