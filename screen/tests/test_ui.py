@@ -215,6 +215,19 @@ class UITest(unittest.TestCase):
         self.assertEqual(self.mr.scripts, [])
         self.assertEqual(self.app.current, "message")
 
+    def test_polyflex_load(self):
+        self.app.show("filament")
+        self.tap("mat_polyflex")
+        self.assertIn('"PolyFlex"', " ".join(self.sent))
+        self.tap("load")
+        self.assertEqual(self.mr.scripts, ["LOAD_FILAMENT TEMP=225 TYPE=POLYFLEX95"])
+
+    def test_generic_tpu_load(self):
+        self.app.show("filament")
+        self.tap("mat_tpu")
+        self.tap("load")
+        self.assertEqual(self.mr.scripts, ["LOAD_FILAMENT TEMP=230 TYPE=TPU"])
+
     def test_filament_load_uses_the_chosen_material(self):
         self.app.show("filament")
         self.tap("mat_pla")

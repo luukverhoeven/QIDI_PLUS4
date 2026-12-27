@@ -63,6 +63,14 @@ class Screen:
         self.pressed = data.get("pressed")
         self.on = data.get("on")
         self.hits = [Item(d) for d in data.get("hits", [])]
+        # The installed TFT has five baked-in cards. Overlay the same area
+        # with seven live buttons so existing panels need no TFT reflash.
+        if name == "filament":
+            self.hits = [h for h in self.hits if not h.id.startswith("mat_")]
+            for index, key in enumerate(("pla", "petg", "abs", "pa", "tpu",
+                                         "polyflex", "custom")):
+                self.hits.append(Item({"id": "mat_" + key,
+                                       "rect": [100 + 98 * index, 116, 96, 74]}))
         self.toggles = {d["id"]: Item(d) for d in data.get("toggles", [])}
         self.texts = {d["id"]: Item(d) for d in data.get("texts", [])}
         self.bars = {d["id"]: Item(d) for d in data.get("bars", [])}
